@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Invest in Idea – IdeaVault</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background: #f9fafb;
+      font-family: 'Inter', sans-serif;
+    }
+    .container {
+      position: relative;
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+    }
+    /* Background image styling */
+    .container::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url('https://www.nilon.com/wp-content/uploads/2024/05/Section-5-2-1.png');
+      background-size: cover;
+      background-position: center;
+      opacity: 0.1;
+      pointer-events: none;
+    }
+    .header-img {
+      max-height: 250px;
+      object-fit: contain;
+      margin-bottom: 20px;
+    }
+    h2 {
+      color: #333;
+      margin-bottom: 20px;
+    }
+    label {
+      font-weight: 500;
+    }
+    .btn-primary {
+      background-color: #667eea;
+      border: none;
+      transition: background-color 0.3s ease, transform 0.2s ease;
+    }
+    .btn-primary:hover {
+      background-color: #556cd6;
+      transform: translateY(-1px);
+    }
+    .invalid-feedback {
+      font-size: 0.9rem;
+    }
+    hr {
+      margin-top: 2rem;
+      margin-bottom: 1.5rem;
+    }
+  </style>
+</head>
+<body style="background-color:#9FA3E6;">
+<body>
+  <div class="container mt-5 mx-auto" style="max-width: 600px;">
+    <!-- Existing header image -->
+    <div class="text-center mb-4">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQfPI0BRlyuuMly_wd-YDBIURxDsPedQugeBQ&s"
+        alt="Investment Image" class="img-fluid rounded header-img" />
+    </div>
+
+    <h2 class="mb-4">Invest in Startup Idea</h2>
+
+    <form id="investmentForm" novalidate>
+      <!-- Investment amount -->
+      <div class="mb-3">
+        <label for="investmentAmount" class="form-label">
+          Investment Amount (USD) <span class="text-danger">*</span>
+        </label>
+        <input type="number" class="form-control" id="investmentAmount" name="investmentAmount"
+          min="1" step="any" required placeholder="Enter amount to invest" />
+        <div class="invalid-feedback">Please enter a valid investment amount.</div>
+      </div>
+
+      <!-- Optional message -->
+      <div class="mb-3">
+        <label for="investorMessage" class="form-label">Message to Idea Creator (optional)</label>
+        <textarea class="form-control" id="investorMessage" name="investorMessage" rows="4"
+          placeholder="Write a message or comment"></textarea>
+      </div>
+
+      <hr />
+      <h5>Payment Details</h5>
+
+      <!-- Cardholder name -->
+      <div class="mb-3">
+        <label for="cardName" class="form-label">
+          Cardholder Name <span class="text-danger">*</span>
+        </label>
+        <input type="text" class="form-control" id="cardName" name="cardName"
+          required placeholder="Name on card" />
+        <div class="invalid-feedback">Please enter the cardholder's name.</div>
+      </div>
+
+      <!-- Card number -->
+      <div class="mb-3">
+        <label for="cardNumber" class="form-label">
+          Card Number <span class="text-danger">*</span>
+        </label>
+        <input type="text" class="form-control" id="cardNumber" name="cardNumber"
+          pattern="\d{13,19}" required placeholder="1234 5678 9012 3456" />
+        <div class="invalid-feedback">Please enter a valid card number.</div>
+      </div>
+
+      <!-- Expiry & CVV -->
+      <div class="row">
+        <div class="col-6 mb-3">
+          <label for="expiryDate" class="form-label">
+            Expiry Date <span class="text-danger">*</span>
+          </label>
+          <input type="month" class="form-control" id="expiryDate" name="expiryDate" required />
+          <div class="invalid-feedback">Please provide the card expiry date.</div>
+        </div>
+
+        <div class="col-6 mb-3">
+          <label for="cvv" class="form-label">
+            CVV <span class="text-danger">*</span>
+          </label>
+          <input type="password" class="form-control" id="cvv" name="cvv"
+            pattern="\d{3,4}" required placeholder="123" maxlength="4" />
+          <div class="invalid-feedback">Please enter a valid CVV.</div>
+        </div>
+      </div>
+
+      <!-- Submit button -->
+      <button type="submit" class="btn btn-primary w-100 mb-4">Submit Investment</button>
+      <!-- Payment logos -->
+<div class="text-center mb-4">
+  <img src="https://cdn.myshoptet.com/usr/www.led-grower.eu/user/documents/upload/img/logo-platebni-karty.png"
+    alt="Payment Methods" class="img-fluid" style="max-height: 50px; object-fit: contain;">
+</div>
+    </form>
+  </div>
+
+ 
+  <script>
+    document.getElementById('investmentForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    // Gather data from form fields
+    const ideaId = new URLSearchParams(window.location.search).get('ideaId'); // pass ideaId in URL
+    const amount = parseFloat(document.getElementById('investmentAmount').value);
+    const investorMessage = document.getElementById('investorMessage').value.trim();
+
+    if (!ideaId) {
+      alert('No idea selected for investment.');
+      return;
+    }
+
+    const payload = {
+      ideaId: Number(ideaId),
+      amount: amount,
+      message: investorMessage
+    };
+
+    try {
+      const response = await fetch('/api/investments/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(payload)
+      });
+
+      if (response.ok) {
+        alert('Investment submitted successfully! The idea creator has been notified.');
+        this.reset();
+      } else {
+        const errorData = await response.json();
+        const errorMessage = errorData.message || JSON.stringify(errorData);
+        alert('Failed to submit investment: ' + errorData);
+      }
+    } catch (err) {
+      alert('Error submitting investment: ' + err.message);
+    }
+});
+
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

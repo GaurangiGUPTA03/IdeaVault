@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<title>Submit Idea – IdeaVault</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+	<style>
+		body {
+			font-family: 'Inter', sans-serif;
+			background: #f8f9fa;
+		}
+
+		.hero {
+			position: relative;
+			color: black;
+			padding: 80px 20px;
+			text-align: center;
+			border-radius: 0 0 20px 20px;
+			box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+			overflow: hidden;
+		}
+
+		.hero::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: url('https://miro.medium.com/1*_CD_BeXYzRjoGnbwm2Be3A.jpeg') center/cover no-repeat;
+			background-size: cover;
+			background-position: center;
+			filter: blur(4px);
+			z-index: 0;
+		}
+
+
+		.hero h1,
+		.hero p {
+			position: relative;
+			z-index: 1;
+		}
+
+		.container {
+			margin-top: 40px;
+			max-width: 700px;
+			background: url('https://cdn.shopify.com/s/files/1/0408/8443/7160/files/p080p3jc.jpg?v=1638950984') center/cover no-repeat;
+			background-size: cover;
+			background-position: center;
+			padding: 30px;
+			border-radius: 12px;
+			box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+			position: relative;
+			overflow: hidden;
+		}
+
+		.container::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: rgba(255, 255, 255, 0.85);
+			z-index: 0;
+		}
+
+		.container * {
+			position: relative;
+			z-index: 1;
+		}
+
+		label {
+			font-weight: 500;
+		}
+
+		.btn-primary {
+			background-color: #0d6efd;
+			border: none;
+			transition: background-color 0.3s ease, transform 0.2s ease;
+		}
+
+		.btn-primary:hover {
+			background-color: #0b5ed7;
+			transform: translateY(-1px);
+		}
+
+		.btn-secondary {
+			border: none;
+			transition: background-color 0.3s ease, transform 0.2s ease;
+		}
+
+		.btn-secondary:hover {
+			background-color: #6c757d;
+			transform: translateY(-1px);
+		}
+
+		#message .alert {
+			border-radius: 8px;
+		}
+	</style>
+</head>
+<body style="background-color:#9FA3E6;">
+<body>
+	<div class="hero mb-4">
+		<h1>Submit New Idea</h1>
+		<p>Share your innovative ideas with the community</p>
+	</div>
+
+	<div class="container">
+		<form id="ideaForm">
+			<div class="mb-3">
+				<label for="title" class="form-label">Idea Title</label>
+				<input type="text" class="form-control" id="title" required>
+			</div>
+			<div class="mb-3">
+				<label for="description" class="form-label">Description</label>
+				<textarea class="form-control" id="description" rows="5" required></textarea>
+			</div>
+			<div class="mb-3">
+				<label for="tags" class="form-label">Tags (comma separated)</label>
+				<input type="text" class="form-control" id="tags">
+			</div>
+
+
+
+			<button type="submit" class="btn btn-primary">Submit Idea</button>
+			<a href="/userdashboard.html" class="btn btn-secondary">Back to Dashboard</a>
+		</form>
+
+		<div id="message" class="mt-3"></div>
+	</div>
+
+	<script>
+		const form = document.getElementById('ideaForm');
+		const messageDiv = document.getElementById('message');
+
+		form.addEventListener('submit', async (e) => {
+			e.preventDefault();
+
+			const title = document.getElementById('title').value;
+			const description = document.getElementById('description').value;
+			const tags = document.getElementById('tags').value;
+
+
+			const formData = new FormData();
+			formData.append('title', title);
+			formData.append('description', description);
+			formData.append('tags', tags);
+
+
+			try {
+				const response = await fetch('/api/ideas', {
+					method: 'POST',
+					body: formData,
+					credentials: 'include'
+				});
+				const data = await response.json();
+				if (response.ok) {
+					messageDiv.innerHTML = `<div class="alert alert-success">${data.message}</div>`;
+					form.reset();
+					//window.location.href = "UserDashboard.html";
+				} else {
+					messageDiv.innerHTML = `<div class="alert alert-danger">${data.message}</div>`;
+				}
+
+			} catch (error) {
+				messageDiv.innerHTML = `<div class="alert alert-danger">Failed to submit idea.</div>`;
+
+			}
+		});
+	</script>
+</body>
+
+</html>

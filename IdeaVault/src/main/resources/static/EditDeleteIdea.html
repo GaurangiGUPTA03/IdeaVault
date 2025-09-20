@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8" />
+	<title>Edit/Delete Your Ideas - IdeaVault</title>
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+	<style>
+		
+		body {
+	position: relative;
+}
+
+body::before {
+	content: "";
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background-image: url('https://t4.ftcdn.net/jpg/03/14/82/97/360_F_314829742_9J8iuJIH1vuz6Fa7RVb9xokmLGRGreMr.jpg');
+	background-size: cover;
+	background-repeat: no-repeat;
+	background-position: center center;
+	opacity: 0.3; /* Adjust this value to control opacity */
+	z-index: -1;
+}
+
+	</style>
+</head>
+
+<body>
+	<div class="container mt-5">
+		<h2>Edit/Delete Your Ideas</h2>
+		<div id="message" class="my-3"></div>
+		<div id="ideasContainer" class="row gy-4"></div>
+	</div>
+
+	<script>
+		async function loadUserIdeas() {
+			const container = document.getElementById('ideasContainer');
+			container.innerHTML = 'Loading your ideas...';
+
+			try {
+				// Get logged in user info
+				const userResp = await fetch('/api/users/me', {credentials: 'include'});
+				if (!userResp.ok) throw new Error('Could not get user info');
+				const user = await userResp.json();
+				const userId = user.user_id || user.id;
+
+				// Get ideas by user id
+				const ideasResp = await fetch(`/api/ideas/by-user/${userId}`, {credentials: 'include'});
+				if (!ideasResp.ok) throw new Error('Could not get ideas');
+				const ideas = await ideasResp.json();
+
+				container.innerHTML = '';
+				if (!ideas.length) {
+					container.innerHTML = '<p>You have no submitted ideas.</p>';
+					return;
+				}
+
+				ideas.forEach(idea => {
+					const col = document.createElement('div');
+					col.className = 'col-md-6 col-lg-4';
+
+					col.innerHTML = `
+            <div class="card h-100">
+              <div class="card-body">
+                <h5 class="card-title">${escapeHtml(idea.title)}</h5>
+                <p class="card-text">${escapeHtml(idea.description).substring(0, 100)}...</p>
+                <p><small>Tags: ${escapeHtml(idea.tags)}</small></p>
+                <p><small>Created: ${new Date(idea.createdAt).toLocaleDateString()}</small></p>
+                <button class="btn btn-warning btn-sm me-2 edit-btn" data-id="${idea.ideaId}">Edit</button>
+                <button class="btn btn-danger btn-sm delete-btn" data-id="${idea.ideaId}">Delete</button>
+              </div>
+            </div>
+          `;
+
+					container.appendChild(col);
+				});
+
+				// Attach button listeners
+				document.querySelectorAll('.edit-btn').forEach(btn => {
+					btn.addEventListener('click', () => {
+						const id = btn.getAttribute('data-id');
+						window.location.href = `/EditIdea.html?id=${encodeURIComponent(id)}`;
+					});
+				});
+
+				document.querySelectorAll('.delete-btn').forEach(btn => {
+					btn.addEventListener('click', () => {
+						const id = btn.getAttribute('data-id');
+						if (confirm('Are you sure you want to delete this idea?')) {
+							deleteIdea(id, btn.closest('.col-md-6'));
+						}
+					});
+				});
+
+			} catch (error) {
+				document.getElementById('message').textContent = error.message;
+				document.getElementById('message').className = 'text-danger';
+			}
+		}
+
+		async function deleteIdea(id, cardElement) {
+			if (!confirm('Are you sure you want to delete this idea?')) return;
+
+			try {
+				const response = await fetch(`/api/ideas/${id}`, {
+					method: 'DELETE',
+					credentials: 'include'
+				});
+				if (!response.ok) {
+					const error = await response.json();
+					throw new Error(error.message || 'Could not delete idea');
+				}
+				cardElement.remove();
+				const msg = document.getElementById('message');
+				msg.textContent = 'Idea deleted successfully.';
+				msg.className = 'text-success';
+			} catch (err) {
+				const msg = document.getElementById('message');
+				msg.textContent = err.message;
+				msg.className = 'text-danger';
+			}
+		}
+
+
+		function escapeHtml(text) {
+			if (!text) return '';
+			return text.replace(/[&<>"']/g, m => ({
+				'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+			})[m]);
+		}
+
+		document.addEventListener('DOMContentLoaded', loadUserIdeas);
+	</script>
+</body>
+
+</html>

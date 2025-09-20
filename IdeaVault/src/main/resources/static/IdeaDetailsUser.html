@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<title>Idea Details – IdeaVault</title>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<!-- Bootstrap CSS -->
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+	<style>
+		body {
+			background-image: url('https://t4.ftcdn.net/jpg/08/55/09/99/360_F_855099919_dz1yqDpRA2leRZ51KsoUA1Ou1nZyoP6m.jpg');
+			background-size: cover;
+			background-position: center;
+			background-repeat: no-repeat;
+			background-attachment: fixed;
+			font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+			min-height: 100vh;
+		}
+
+		.overlay {
+			background-color: rgba(255, 255, 255, 0.5);
+			min-height: 100vh;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			padding: 20px;
+		}
+
+		.card {
+			box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+			border: none;
+			border-radius: 10px;
+			background-color: #ffffffcc;
+		}
+
+		.card-header {
+			background-color: #007bff;
+			color: white;
+			font-size: 1.5rem;
+			font-weight: 600;
+		}
+
+		.card-body p {
+			margin-bottom: 0.75rem;
+		}
+
+		.back-btn {
+			text-decoration: none;
+		}
+	</style>
+</head>
+
+<body>
+	<div class="overlay">
+		<div class="container">
+			<div class="card mx-auto" style="max-width: 600px;">
+				<div class="card-header text-center" id="ideaTitle">
+					Loading...
+				</div>
+				<div class="card-body">
+					<p><strong>Description:</strong></p>
+					<p id="ideaDescription"></p>
+
+					<p><strong>Tags:</strong> <span id="ideaTags"></span></p>
+					<p><strong>Created At:</strong> <span id="ideaCreatedAt"></span></p>
+					<p><strong>Creator Name:</strong> <span id="ideaCreatorName"></span></p>
+					<p><strong>Creator Contact:</strong> <span id="ideaCreatorContact"></span></p>
+
+					<div class="text-center mt-4">
+						<a href="/UserDashboard.html" class="btn btn-outline-primary back-btn">Back to Dashboard</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		function getQueryParam(param) {
+			const params = new URLSearchParams(window.location.search);
+			return params.get(param);
+		}
+
+		async function loadIdeaDetails() {
+			const ideaId = getQueryParam('id');
+			if (!ideaId) {
+				alert('No idea ID specified in the URL');
+				return;
+			}
+			try {
+				const response = await fetch(`/api/ideas/${ideaId}`);
+				if (!response.ok) throw new Error('Idea not found');
+				const idea = await response.json();
+
+				document.getElementById('ideaTitle').textContent = idea.title || 'Untitled Idea';
+				document.getElementById('ideaDescription').textContent = idea.description || 'No description available.';
+				document.getElementById('ideaTags').textContent = idea.tags || 'None';
+				document.getElementById('ideaCreatedAt').textContent = new Date(idea.createdAt).toLocaleDateString() || 'Unknown';
+				document.getElementById('ideaCreatorName').textContent = (idea.creator && idea.creator.name) ? idea.creator.name.trim() : 'Anonymous';
+				document.getElementById('ideaCreatorContact').textContent = (idea.creator && idea.creator.email) ? idea.creator.email.trim() : 'Not Provided';
+			} catch (error) {
+				document.body.innerHTML = `
+                    <div class="container mt-5 text-center">
+                        <h3 class="text-danger">Error: ${error.message}</h3>
+                        <a href="/UserDashboard.html" class="btn btn-outline-secondary mt-3">Back to Dashboard</a>
+                    </div>
+                `;
+			}
+		}
+
+		window.onload = loadIdeaDetails;
+	</script>
+</body>
+
+</html>

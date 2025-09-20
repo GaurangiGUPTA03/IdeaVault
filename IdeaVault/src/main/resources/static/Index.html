@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>IdeaVault - Welcome</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(120deg, #e8eaf6 0%, #f5f7fa 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Inter', sans-serif;
+        }
+        .welcome-card {
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+            padding: 40px 30px;
+            max-width: 480px;
+            text-align: center;
+            animation: fadeIn 1s ease-in-out;
+        }
+        .welcome-img {
+            width: 140px;
+            margin-bottom: 20px;
+            animation: bounce 1.2s infinite alternate;
+        }
+        h1 {
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        p.lead {
+            color: #555;
+            font-size: 1.1rem;
+        }
+        .btn-primary, .btn-success {
+            padding: 12px 24px;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background: #667eea;
+            border: none;
+        }
+        .btn-primary:hover {
+            background: #556cd6;
+            transform: translateY(-2px);
+        }
+        .btn-success {
+            background: #43aa8b;
+            border: none;
+        }
+        .btn-success:hover {
+            background: #388e6b;
+            transform: translateY(-2px);
+        }
+        @media (max-width: 576px) {
+            .welcome-card {
+                padding: 25px 15px;
+            }
+            .welcome-img {
+                width: 100px;
+            }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        @keyframes bounce {
+            from { transform: translateY(0);}
+            to { transform: translateY(-10px);}
+        }
+    </style>
+</head>
+<body>
+    <div class="welcome-card">
+        <img src="https://cdn-icons-png.flaticon.com/512/3135/3135768.png" alt="Welcome to IdeaVault" class="welcome-img">
+        <h1>Welcome to IdeaVault</h1>
+        <p class="lead">
+            Your platform to share and invest in <span style="color:#667eea;font-weight:500;">innovative ideas</span>!
+        </p>
+        <div class="d-flex justify-content-center gap-3 mt-4 flex-wrap">
+            <a href="Register.html" class="btn btn-primary btn-lg">Register</a>
+            <a href="Login.html" class="btn btn-success btn-lg">Login</a>
+        </div>
+    </div>
+</body>
+</html>
